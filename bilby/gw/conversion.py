@@ -323,6 +323,10 @@ def convert_to_lal_binary_neutron_star_parameters(parameters):
         converted_parameters['lambda_2'] = 0
         added_keys = added_keys + ['lambda_1', 'lambda_2']
         return converted_parameters, added_keys
+    
+    for key in ["dchi_0", "dchi_1", "dchi_2", "dchi_3"]:
+        if key not in converted_parameters:
+            converted_parameters[key] = 0.0
 
     if 'delta_lambda_tilde' in converted_parameters.keys():
         converted_parameters['lambda_1'], converted_parameters['lambda_2'] =\

@@ -267,7 +267,8 @@ def gwsignal_binary_black_hole(frequency_array, mass_1, mass_2, luminosity_dista
 
 def lal_binary_black_hole(
         frequency_array, mass_1, mass_2, luminosity_distance, a_1, tilt_1,
-        phi_12, a_2, tilt_2, phi_jl, theta_jn, phase, **kwargs):
+        phi_12, a_2, tilt_2, phi_jl, theta_jn, phase, 
+        dchi_0=0.0, dchi_1=0.0, dchi_2=0.0, dchi_3=0.0, **kwargs):
     """ A Binary Black Hole waveform model using lalsimulation
 
     Parameters
@@ -297,6 +298,15 @@ def lal_binary_black_hole(
         Angle between the total binary angular momentum and the line of sight
     phase: float
         The phase at reference frequency or peak amplitude (depends on waveform)
+    dchi_0: float
+        Extra PN phasing, 0PN (relative deviation)
+    dchi_1: float
+        Extra PN phasing, 0.5PN (absolute deviation)
+    dchi_2: float
+        Extra PN phasing, 1PN (relative deviation)
+    dchi_3: float
+        Extra PN phasing, 1.5PN (relative deviation)
+
     kwargs: dict
         Optional keyword arguments
         Supported arguments:
@@ -344,13 +354,14 @@ def lal_binary_black_hole(
         frequency_array=frequency_array, mass_1=mass_1, mass_2=mass_2,
         luminosity_distance=luminosity_distance, theta_jn=theta_jn, phase=phase,
         a_1=a_1, a_2=a_2, tilt_1=tilt_1, tilt_2=tilt_2, phi_12=phi_12,
-        phi_jl=phi_jl, **waveform_kwargs)
+        phi_jl=phi_jl, dchi_0=dchi_0, dchi_1=dchi_1, dchi_2=dchi_2, 
+        dchi_3=dchi_3, **waveform_kwargs)
 
 
 def lal_binary_neutron_star(
         frequency_array, mass_1, mass_2, luminosity_distance, a_1, tilt_1,
         phi_12, a_2, tilt_2, phi_jl, theta_jn, phase, lambda_1, lambda_2,
-        **kwargs):
+        dchi_0=0.0, dchi_1=0.0, dchi_2=0.0, dchi_3=0.0, **kwargs):
     """ A Binary Neutron Star waveform model using lalsimulation
 
     Parameters
@@ -384,6 +395,15 @@ def lal_binary_neutron_star(
         Dimensionless tidal deformability of mass_1
     lambda_2: float
         Dimensionless tidal deformability of mass_2
+    dchi_0: float
+        Extra PN phasing, 0PN (relative deviation)
+    dchi_1: float
+        Extra PN phasing, 0.5PN (absolute deviation)
+    dchi_2: float
+        Extra PN phasing, 1PN (relative deviation)
+    dchi_3: float
+        Extra PN phasing, 1.5PN (relative deviation) 
+
     kwargs: dict
         Optional keyword arguments
         Supported arguments:
@@ -428,7 +448,9 @@ def lal_binary_neutron_star(
         frequency_array=frequency_array, mass_1=mass_1, mass_2=mass_2,
         luminosity_distance=luminosity_distance, theta_jn=theta_jn, phase=phase,
         a_1=a_1, a_2=a_2, tilt_1=tilt_1, tilt_2=tilt_2, phi_12=phi_12,
-        phi_jl=phi_jl, lambda_1=lambda_1, lambda_2=lambda_2, **waveform_kwargs)
+        phi_jl=phi_jl, lambda_1=lambda_1, lambda_2=lambda_2,
+        dchi_0=dchi_3, dchi_1=dchi_3, dchi_2=dchi_3, dchi_3=dchi_3,
+        **waveform_kwargs)
 
 
 def lal_eccentric_binary_black_hole_no_spins(
@@ -498,7 +520,8 @@ def lal_eccentric_binary_black_hole_no_spins(
         eccentricity=eccentricity, **waveform_kwargs)
 
 
-def set_waveform_dictionary(waveform_kwargs, lambda_1=0, lambda_2=0):
+def set_waveform_dictionary(waveform_kwargs, lambda_1=0, lambda_2=0, 
+                            dchi_0=0.0, dchi_1=0.0, dchi_2=0.0, dchi_3=0.0):
     """
     Add keyword arguments to the :code:`LALDict` object.
 
@@ -510,6 +533,14 @@ def set_waveform_dictionary(waveform_kwargs, lambda_1=0, lambda_2=0):
         Dimensionless tidal deformability of the primary object.
     lambda_2: float
         Dimensionless tidal deformability of the primary object.
+    dchi_0: float
+        Extra PN phasing, 0PN (relative deviation)
+    dchi_1: float
+        Extra PN phasing, 0.5PN (absolute deviation)
+    dchi_2: float
+        Extra PN phasing, 1PN (relative deviation)
+    dchi_3: float
+        Extra PN phasing, 1.5PN (relative deviation)
 
     Returns
     =======
@@ -523,6 +554,10 @@ def set_waveform_dictionary(waveform_kwargs, lambda_1=0, lambda_2=0):
 
     waveform_kwargs["TidalLambda1"] = lambda_1
     waveform_kwargs["TidalLambda2"] = lambda_2
+    waveform_kwargs["NonGRDChi0"] = dchi_0
+    waveform_kwargs["NonGRDChi1"] = dchi_1
+    waveform_kwargs["NonGRDChi2"] = dchi_2
+    waveform_kwargs["NonGRDChi3"] = dchi_3
     waveform_kwargs["NumRelData"] = waveform_kwargs.pop("numerical_relativity_file", None)
 
     for key in [
@@ -551,7 +586,8 @@ def set_waveform_dictionary(waveform_kwargs, lambda_1=0, lambda_2=0):
 def _base_lal_cbc_fd_waveform(
         frequency_array, mass_1, mass_2, luminosity_distance, theta_jn, phase,
         a_1=0.0, a_2=0.0, tilt_1=0.0, tilt_2=0.0, phi_12=0.0, phi_jl=0.0,
-        lambda_1=0.0, lambda_2=0.0, eccentricity=0.0, **waveform_kwargs):
+        lambda_1=0.0, lambda_2=0.0, eccentricity=0.0, 
+        dchi_0=0.0, dchi_1=0.0, dchi_2=0.0, dchi_3=0.0, **waveform_kwargs):
     """ Generate a cbc waveform model using lalsimulation
 
     Parameters
@@ -602,7 +638,7 @@ def _base_lal_cbc_fd_waveform(
     catch_waveform_errors = waveform_kwargs.pop('catch_waveform_errors')
     pn_amplitude_order = waveform_kwargs['pn_amplitude_order']
 
-    waveform_dictionary = set_waveform_dictionary(waveform_kwargs, lambda_1, lambda_2)
+    waveform_dictionary = set_waveform_dictionary(waveform_kwargs, lambda_1, lambda_2, dchi_0, dchi_1, dchi_2, dchi_3)
     approximant = lalsim_GetApproximantFromString(waveform_approximant)
 
     if pn_amplitude_order != 0:
@@ -722,7 +758,8 @@ def binary_neutron_star_roq(
 
 def lal_binary_black_hole_relative_binning(
         frequency_array, mass_1, mass_2, luminosity_distance, a_1, tilt_1,
-        phi_12, a_2, tilt_2, phi_jl, theta_jn, phase, **kwargs):
+        phi_12, a_2, tilt_2, phi_jl, theta_jn, phase, 
+        dchi_0=0.0, dchi_1=0.0, dchi_2=0.0, dchi_3=0.0, **kwargs):
     """ Source model to go with RelativeBinningGravitationalWaveTransient likelihood.
 
     All parameters are the same as in the usual source models, except `fiducial`
@@ -747,7 +784,8 @@ def lal_binary_black_hole_relative_binning(
             frequency_array=frequency_array, mass_1=mass_1, mass_2=mass_2,
             luminosity_distance=luminosity_distance, theta_jn=theta_jn, phase=phase,
             a_1=a_1, a_2=a_2, tilt_1=tilt_1, tilt_2=tilt_2, phi_jl=phi_jl,
-            phi_12=phi_12, lambda_1=0.0, lambda_2=0.0, **waveform_kwargs)
+            phi_12=phi_12, lambda_1=0.0, lambda_2=0.0, dchi_0=dchi_0, 
+            dchi_1=dchi_1, dchi_2=dchi_2, dchi_3=dchi_3, **waveform_kwargs)
 
     else:
         _ = waveform_kwargs.pop("minimum_frequency", None)
@@ -757,12 +795,14 @@ def lal_binary_black_hole_relative_binning(
             frequency_array=frequency_array, mass_1=mass_1, mass_2=mass_2,
             luminosity_distance=luminosity_distance, theta_jn=theta_jn, phase=phase,
             a_1=a_1, a_2=a_2, tilt_1=tilt_1, tilt_2=tilt_2, phi_jl=phi_jl,
-            phi_12=phi_12, lambda_1=0.0, lambda_2=0.0, **waveform_kwargs)
+            phi_12=phi_12, lambda_1=0.0, lambda_2=0.0, dchi_0=dchi_0, 
+            dchi_1=dchi_1, dchi_2=dchi_2, dchi_3=dchi_3, **waveform_kwargs)
 
 
 def lal_binary_neutron_star_relative_binning(
         frequency_array, mass_1, mass_2, luminosity_distance, a_1, tilt_1,
-        phi_12, a_2, tilt_2, phi_jl, lambda_1, lambda_2, theta_jn, phase, **kwargs):
+        phi_12, a_2, tilt_2, phi_jl, lambda_1, lambda_2, theta_jn, phase, 
+        dchi_0=0.0, dchi_1=0.0, dchi_2=0.0, dchi_3=0.0, **kwargs):
     """ Source model to go with RelativeBinningGravitationalWaveTransient likelihood.
 
     All parameters are the same as in the usual source models, except `fiducial`
@@ -786,7 +826,8 @@ def lal_binary_neutron_star_relative_binning(
             frequency_array=frequency_array, mass_1=mass_1, mass_2=mass_2,
             luminosity_distance=luminosity_distance, theta_jn=theta_jn, phase=phase,
             a_1=a_1, a_2=a_2, tilt_1=tilt_1, tilt_2=tilt_2, phi_12=phi_12,
-            phi_jl=phi_jl, lambda_1=lambda_1, lambda_2=lambda_2, **waveform_kwargs)
+            phi_jl=phi_jl, lambda_1=lambda_1, lambda_2=lambda_2, dchi_0=dchi_0, 
+            dchi_1=dchi_1, dchi_2=dchi_2, dchi_3=dchi_3,**waveform_kwargs)
     else:
         _ = waveform_kwargs.pop("minimum_frequency", None)
         _ = waveform_kwargs.pop("maximum_frequency", None)
@@ -795,13 +836,14 @@ def lal_binary_neutron_star_relative_binning(
             frequency_array=frequency_array, mass_1=mass_1, mass_2=mass_2,
             luminosity_distance=luminosity_distance, theta_jn=theta_jn, phase=phase,
             a_1=a_1, a_2=a_2, tilt_1=tilt_1, tilt_2=tilt_2, phi_jl=phi_jl,
-            phi_12=phi_12, lambda_1=lambda_1, lambda_2=lambda_2, **waveform_kwargs)
+            phi_12=phi_12, lambda_1=lambda_1, lambda_2=lambda_2, dchi_0=dchi_0, 
+            dchi_1=dchi_1, dchi_2=dchi_2, dchi_3=dchi_3,**waveform_kwargs)
 
 
 def _base_roq_waveform(
         frequency_array, mass_1, mass_2, luminosity_distance, a_1, tilt_1,
-        phi_12, a_2, tilt_2, lambda_1, lambda_2, phi_jl, theta_jn, phase,
-        **waveform_arguments):
+        phi_12, a_2, tilt_2, lambda_1, lambda_2, phi_jl, theta_jn, phase, 
+        dchi_0=0.0, dchi_1=0.0, dchi_2=0.0, dchi_3=0.0, **waveform_arguments):
     """ Base source model for ROQGravitationalWaveTransient, which evaluates
     waveform values at frequency nodes contained in waveform_arguments. This
     requires that waveform_arguments contain all of 'frequency_nodes',
@@ -883,7 +925,8 @@ def _base_roq_waveform(
         frequency_array=frequency_array, mass_1=mass_1, mass_2=mass_2,
         luminosity_distance=luminosity_distance, theta_jn=theta_jn, phase=phase,
         a_1=a_1, a_2=a_2, tilt_1=tilt_1, tilt_2=tilt_2, phi_jl=phi_jl,
-        phi_12=phi_12, lambda_1=lambda_1, lambda_2=lambda_2, **waveform_arguments)
+        phi_12=phi_12, lambda_1=lambda_1, lambda_2=lambda_2, dchi_0=dchi_0, 
+        dchi_1=dchi_1, dchi_2=dchi_2, dchi_3=dchi_3, **waveform_arguments)
 
     return {
         'linear': {
@@ -899,7 +942,8 @@ def _base_roq_waveform(
 
 def binary_black_hole_frequency_sequence(
         frequency_array, mass_1, mass_2, luminosity_distance, a_1, tilt_1,
-        phi_12, a_2, tilt_2, phi_jl, theta_jn, phase, **kwargs):
+        phi_12, a_2, tilt_2, phi_jl, theta_jn, phase, dchi_0=0.0, 
+        dchi_1=0.0, dchi_2=0.0, dchi_3=0.0, **kwargs):
     """ A Binary Black Hole waveform model using lalsimulation. This generates
     a waveform only on specified frequency points. This is useful for
     likelihood requiring waveform values at a subset of all the frequency
@@ -975,13 +1019,14 @@ def binary_black_hole_frequency_sequence(
         frequency_array=frequency_array, mass_1=mass_1, mass_2=mass_2,
         luminosity_distance=luminosity_distance, theta_jn=theta_jn, phase=phase,
         a_1=a_1, a_2=a_2, tilt_1=tilt_1, tilt_2=tilt_2, phi_jl=phi_jl,
-        phi_12=phi_12, lambda_1=0.0, lambda_2=0.0, **waveform_kwargs)
+        phi_12=phi_12, lambda_1=0.0, lambda_2=0.0, dchi_0=dchi_0, 
+        dchi_1=dchi_1, dchi_2=dchi_2, dchi_3=dchi_3, **waveform_kwargs)
 
 
 def binary_neutron_star_frequency_sequence(
         frequency_array, mass_1, mass_2, luminosity_distance, a_1, tilt_1,
-        phi_12, a_2, tilt_2, phi_jl, lambda_1, lambda_2, theta_jn, phase,
-        **kwargs):
+        phi_12, a_2, tilt_2, phi_jl, lambda_1, lambda_2, theta_jn, phase, 
+        dchi_0=0.0, dchi_1=0.0, dchi_2=0.0, dchi_3=0.0, **kwargs):
     """ A Binary Neutron Star waveform model using lalsimulation. This generates
     a waveform only on specified frequency points. This is useful for
     likelihood requiring waveform values at a subset of all the frequency
@@ -1061,13 +1106,13 @@ def binary_neutron_star_frequency_sequence(
         frequency_array=frequency_array, mass_1=mass_1, mass_2=mass_2,
         luminosity_distance=luminosity_distance, theta_jn=theta_jn, phase=phase,
         a_1=a_1, a_2=a_2, tilt_1=tilt_1, tilt_2=tilt_2, phi_jl=phi_jl,
-        phi_12=phi_12, lambda_1=lambda_1, lambda_2=lambda_2, **waveform_kwargs)
+        phi_12=phi_12, lambda_1=lambda_1, lambda_2=lambda_2, dchi_0=dchi_0, 
+        dchi_1=dchi_1, dchi_2=dchi_2, dchi_3=dchi_3, **waveform_kwargs)
 
 
 def _base_waveform_frequency_sequence(
         frequency_array, mass_1, mass_2, luminosity_distance, a_1, tilt_1,
-        phi_12, a_2, tilt_2, lambda_1, lambda_2, phi_jl, theta_jn, phase,
-        **waveform_kwargs):
+        phi_12, a_2, tilt_2, lambda_1, lambda_2, phi_jl, theta_jn, phase, dchi_0=0.0, dchi_1=0.0, dchi_2=0.0, dchi_3=0.0, **waveform_kwargs):
     """ Generate a cbc waveform model on specified frequency samples
 
     Parameters
@@ -1108,7 +1153,7 @@ def _base_waveform_frequency_sequence(
     approximant = waveform_kwargs.pop('waveform_approximant')
     catch_waveform_errors = waveform_kwargs.pop('catch_waveform_errors')
 
-    waveform_dictionary = set_waveform_dictionary(waveform_kwargs, lambda_1, lambda_2)
+    waveform_dictionary = set_waveform_dictionary(waveform_kwargs, lambda_1, lambda_2, dchi_0, dchi_1, dchi_2, dchi_3)
     approximant = lalsim_GetApproximantFromString(approximant)
 
     luminosity_distance = luminosity_distance * 1e6 * utils.parsec
